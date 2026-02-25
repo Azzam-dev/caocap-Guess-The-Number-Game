@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+ <head> 
+  <title>Guess The Number Game</title> 
+  <meta charset="UTF-8" /> 
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" /> 
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" type="text/css" /> 
+  <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,line-clamp,container-queries"></script> 
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background-color: #f0f0f0; /* Light gray background */
+    }
+  </style> 
+ </head> 
+ <body id="_body_"> 
+  <div class="card w-96 bg-base-100 shadow-xl p-6"> 
+   <div class="card-body items-center text-center"> 
+    <h1 class="card-title text-3xl mb-4">Guess The Number!</h1> 
+    <p class="mb-4">I have picked a number between 1 and 100. Can you guess it?</p> 
+    <input type="number" id="guessInput" placeholder="Enter your guess" class="input input-bordered w-full max-w-xs mb-3" min="1" max="100" /> 
+    <button id="submitGuessBtn" class="btn btn-primary w-full max-w-xs mb-4">Submit Guess</button> 
+    <p id="feedback" class="text-lg font-semibold mb-2">Start guessing!</p> 
+    <p id="attempts" class="text-sm text-gray-500 mb-4">Attempts: 0</p> 
+    <button id="restartGameBtn" class="btn btn-secondary w-full max-w-xs mt-2" style="display: none;">Restart Game</button> 
+   </div> 
+  </div> 
+  <script>
+    let secretNumber;
+    let attempts;
+
+    // Get DOM elements
+    const guessInput = document.getElementById('guessInput');
+    const submitGuessBtn = document.getElementById('submitGuessBtn');
+    const feedbackText = document.getElementById('feedback');
+    const attemptsText = document.getElementById('attempts');
+    const restartGameBtn = document.getElementById('restartGameBtn');
+
+    function startGame() {
+        secretNumber = Math.floor(Math.random() * 100) + 1; // Generates a number between 1 and 100
+        attempts = 0;
+        attemptsText.textContent = `Attempts: ${attempts}`;
+        feedbackText.textContent = 'Start guessing!';
+        guessInput.value = ''; // Clear the input field
+        guessInput.disabled = false;
+        submitGuessBtn.disabled = false;
+        restartGameBtn.style.display = 'none';
+        console.log('New game started. Secret number:', secretNumber); // For debugging
+    }
+
+    function checkGuess() {
+        const userGuess = parseInt(guessInput.value);
+
+        // Input validation (SRS: Non-numeric input or out-of-range input)
+        if (isNaN(userGuess) || userGuess < 1 || userGuess > 100) {
+            feedbackText.textContent = 'Please enter a valid number between 1 and 100.';
+            feedbackText.className = 'text-lg font-semibold mb-2 text-warning'; // DaisyUI warning color
+            guessInput.value = ''; // Clear invalid input
+            return; // Do not count as an attempt
+        }
+
+        attempts++;
+        attemptsText.textContent = `Attempts: ${attempts}`;
+        guessInput.value = ''; // Clear input field after a valid guess (SRS)
+
+        if (userGuess === secretNumber) {
+            feedbackText.textContent = `Correct! You guessed the number in ${attempts} attempts.`;
+            feedbackText.className = 'text-lg font-semibold mb-2 text-success'; // DaisyUI success color
+            guessInput.disabled = true; // Disable further guesses
+            submitGuessBtn.disabled = true;
+            restartGameBtn.style.display = 'block'; // Show restart button
+        } else if (userGuess < secretNumber) {
+            feedbackText.textContent = 'Too low! Try again.';
+            feedbackText.className = 'text-lg font-semibold mb-2 text-error'; // DaisyUI error color
+        } else {
+            feedbackText.textContent = 'Too high! Try again.';
+            feedbackText.className = 'text-lg font-semibold mb-2 text-error'; // DaisyUI error color
+        }
+    }
+
+    // Event Listeners
+    submitGuessBtn.addEventListener('click', checkGuess);
+    restartGameBtn.addEventListener('click', startGame);
+
+    // Initial game setup when the page loads
+    startGame();
+  </script>  
+ </body>
+</html>
